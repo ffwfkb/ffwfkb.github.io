@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FW FKB</title>
-<meta name="description" content="Portal der Freiwilligen Feuerwehr Frankenberg (Eder)">
+<meta name="description" content="Portal der Feuerwehr Frankenberg (Eder)">
 <meta name="theme-color" content="#18223d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28,10 +28,11 @@
 </head>
 <body>
 <div id="lade"><img src="logo.png" alt="Feuerwehr Stadt Frankenberg (Eder)"><div>Portal wird geladen …</div></div>
+<div id="intro"></div>
 <iframe id="app" title="Portal FF FKB" allow="clipboard-write; fullscreen"></iframe>
 <noscript>Bitte JavaScript aktivieren.</noscript>
 <script>
-  // Die eigentliche App läuft weiter bei Google (Apps Script). Diese Seite bettet sie nur ein –
+  // Die eigentliche App läuft weiter bei Google (Apps Script). Diese Seite bettet sie nur ein,
   // dadurch erscheint der Google-Hinweis nicht, und die App bekommt Logo und Namen für den Startbildschirm.
   var APP = "https://script.google.com/macros/s/AKfycbx4npfu01uqmj3ImDWraV9_jQLGsxdKZhHd-z78mKbC9dNbNvjsyCwV62-sgytUKsE1/exec";
   function lies(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -40,7 +41,7 @@
   // Umzug von der alten Adresse: Anmeldung mitnehmen und gleich aus der Adresszeile entfernen
   if (q.get("m") && q.get("t")) { merk("ffapp:m", q.get("m")); merk("ffapp:t", q.get("t")); }
   if (q.get("m") || q.get("t")) history.replaceState(null, "", location.pathname);
-  var p = new URLSearchParams({ h: "1" });
+  var p = new URLSearchParams({ h: "2" }); // h=2: die Startseite zeigt das Intro, die App nicht noch einmal
   // Bestellseite für Lehrgangsteilnehmer (QR-Code ?essen=…): ohne Anmeldung, nur die Bestellung
   // Diese Seite hat keinen Google-Rahmen und braucht keine Anmeldung bei Google.
   var essen = /^[A-Za-z0-9]{6,12}$/.test(q.get("essen") || "") ? q.get("essen") : "";
@@ -50,13 +51,24 @@
   addEventListener("message", function (e) {
     if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
     var d = e.data || {};
+    if (d.ffapp === "bereit") { appBereit = true; ausblenden(); return; }
     if (d.ffapp !== "anmeldung") return;
     merk("ffapp:m", d.m && d.t ? String(d.m) : null); merk("ffapp:t", d.m && d.t ? String(d.t) : null);
   });
+  // Intro läuft sofort, die App lädt dahinter. Ausblenden, wenn die App „bereit“ meldet
+  // und das Intro mindestens einmal durchgelaufen ist. Notfalls nach einer Weile trotzdem.
+  var appBereit = false, introDurch = false;
+  function ausblenden() {
+    if (!appBereit || !introDurch) return;
+    if (window.__introWeg) window.__introWeg();
+    document.getElementById("lade").className = "weg";
+  }
+  setTimeout(function () { introDurch = true; ausblenden(); }, 2700);
   var f = document.getElementById("app");
-  f.addEventListener("load", function () { setTimeout(function () { document.getElementById("lade").className = "weg"; }, 400); });
-  setTimeout(function () { document.getElementById("lade").className = "weg"; }, 15000);
+  f.addEventListener("load", function () { setTimeout(function () { appBereit = true; ausblenden(); }, 8000); });
+  setTimeout(function () { appBereit = true; introDurch = true; ausblenden(); }, 20000);
   if (!essen) f.src = APP + "?" + p.toString();
 </script>
+<script src="intro.js" defer></script>
 </body>
 </html>
