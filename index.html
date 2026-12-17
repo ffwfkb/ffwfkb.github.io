@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FW FKB</title>
+<meta name="description" content="Portal der Freiwilligen Feuerwehr Frankenberg (Eder)">
+<meta name="theme-color" content="#18223d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FW FKB">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #18223d; overflow: hidden; }
+  /* Platz für Uhrzeit/Notch freihalten, wenn die App vom Startbildschirm ohne Browserleiste läuft */
+  #app { position: fixed; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top, 0px); width: 100%;
+         height: calc(100% - env(safe-area-inset-top, 0px)); border: 0; display: block; background: #18223d; }
+  #lade { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+          gap: 22px; background: #18223d; color: #b9c2d8; font: 15px -apple-system, "Segoe UI", Roboto, sans-serif; transition: opacity .5s; z-index: 2; }
+  #lade img { width: 62%; max-width: 300px; animation: puls 1.6s ease-in-out infinite; }
+  #lade.weg { opacity: 0; pointer-events: none; }
+  @keyframes puls { 50% { opacity: .55; } }
+  noscript { color: #fff; font-family: sans-serif; padding: 20px; display: block; }
+</style>
+</head>
+<body>
+<div id="lade"><img src="logo.png" alt="Feuerwehr Stadt Frankenberg (Eder)"><div>Portal wird geladen …</div></div>
+<iframe id="app" title="Portal FF FKB" allow="clipboard-write; fullscreen"></iframe>
+<noscript>Bitte JavaScript aktivieren.</noscript>
+<script>
+  // Die eigentliche App läuft weiter bei Google (Apps Script). Diese Seite bettet sie nur ein –
+  // dadurch erscheint der Google-Hinweis nicht, und die App bekommt Logo und Namen für den Startbildschirm.
+  var APP = "https://script.google.com/macros/s/AKfycbwbGY66cNUBYXNlJNYdCoaTWKWfp2aHuplgxwiwvNTpv1WZCxbQkY2et6SeWCzOnFn2/exec";
+  function lies(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function merk(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+  var q = new URLSearchParams(location.search);
+  // Umzug von der alten Adresse: Anmeldung mitnehmen und gleich aus der Adresszeile entfernen
+  if (q.get("m") && q.get("t")) { merk("ffapp:m", q.get("m")); merk("ffapp:t", q.get("t")); }
+  if (q.get("m") || q.get("t")) history.replaceState(null, "", location.pathname);
+  var p = new URLSearchParams({ h: "1" });
+  if (lies("ffapp:m") && lies("ffapp:t")) { p.set("m", lies("ffapp:m")); p.set("t", lies("ffapp:t")); }
+  // Die App meldet An- und Abmeldung, damit man auch nach dem Schließen angemeldet bleibt
+  addEventListener("message", function (e) {
+    if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+    var d = e.data || {};
+    if (d.ffapp !== "anmeldung") return;
+    merk("ffapp:m", d.m && d.t ? String(d.m) : null); merk("ffapp:t", d.m && d.t ? String(d.t) : null);
+  });
+  var f = document.getElementById("app");
+  f.addEventListener("load", function () { setTimeout(function () { document.getElementById("lade").className = "weg"; }, 400); });
+  setTimeout(function () { document.getElementById("lade").className = "weg"; }, 15000);
+  f.src = APP + "?" + p.toString();
+</script>
+</body>
+</html>
