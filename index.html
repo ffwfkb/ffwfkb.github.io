@@ -22,6 +22,9 @@
           gap: 22px; background: #18223d; color: #b9c2d8; font: 15px -apple-system, "Segoe UI", Roboto, sans-serif; transition: opacity .5s; z-index: 2; }
   #lade img { width: 62%; max-width: 300px; animation: puls 1.6s ease-in-out infinite; }
   #lade.weg { opacity: 0; pointer-events: none; }
+  /* Logo und Text nur zeigen, wenn das Intro nicht startet. Sonst bleibt die Fläche einfach dunkelblau. */
+  #lade > * { visibility: hidden; }
+  #lade.zeigen > * { visibility: visible; }
   @keyframes puls { 50% { opacity: .55; } }
   noscript { color: #fff; font-family: sans-serif; padding: 20px; display: block; }
 </style>
@@ -69,6 +72,10 @@
   setTimeout(function () { appBereit = true; introDurch = true; ausblenden(); }, 20000);
   if (!essen) f.src = APP + "?" + p.toString();
 </script>
-<script src="intro.js" defer></script>
+<script src="intro.js" defer onerror="ladeZeigen()"></script>
+<script>
+  function ladeZeigen() { var l = document.getElementById("lade"); if (l && l.className !== "weg") l.className = "zeigen"; }
+  setTimeout(function () { var i = document.getElementById("intro"); if (!i || !i.innerHTML) ladeZeigen(); }, 2500);
+</script>
 </body>
 </html>
