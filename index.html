@@ -41,7 +41,14 @@
   if (q.get("m") && q.get("t")) { merk("ffapp:m", q.get("m")); merk("ffapp:t", q.get("t")); }
   if (q.get("m") || q.get("t")) history.replaceState(null, "", location.pathname);
   var p = new URLSearchParams({ h: "1" });
-  if (lies("ffapp:m") && lies("ffapp:t")) { p.set("m", lies("ffapp:m")); p.set("t", lies("ffapp:t")); }
+  // Bestellseite für Lehrgangsteilnehmer (QR-Code ?essen=…): ohne Anmeldung, nur die Bestellung
+  var essen = /^[A-Za-z0-9]{6,12}$/.test(q.get("essen") || "") ? q.get("essen") : "";
+  if (essen) {
+    p.set("essen", essen);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(q.get("tag") || "")) p.set("tag", q.get("tag"));
+    document.title = "Verpflegung · Feuerwehr Frankenberg";
+    document.querySelector("#lade div").textContent = "Bestellung wird geladen …";
+  } else if (lies("ffapp:m") && lies("ffapp:t")) { p.set("m", lies("ffapp:m")); p.set("t", lies("ffapp:t")); }
   // Die App meldet An- und Abmeldung, damit man auch nach dem Schließen angemeldet bleibt
   addEventListener("message", function (e) {
     if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
