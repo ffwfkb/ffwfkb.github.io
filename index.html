@@ -50,6 +50,10 @@
   var essen = /^[A-Za-z0-9]{6,12}$/.test(q.get("essen") || "") ? q.get("essen") : "";
   if (essen) { location.replace("bestellen.html" + location.search); }
   else if (lies("ffapp:m") && lies("ffapp:t")) { p.set("m", lies("ffapp:m")); p.set("t", lies("ffapp:t")); }
+  // Link aus WhatsApp: direkt zur Verfügbarkeitsabfrage bzw. zur Atemschutzstrecke
+  var abf = q.get("abfrage") || "";
+  var ziel = abf === "verfuegbarkeit" ? "verf" : /^[A-Za-z0-9]{1,12}$/.test(abf) ? "e-" + abf : q.get("seite") === "atemschutz" ? "atem" : "";
+  if (ziel) { p.set("s", ziel); history.replaceState(null, "", location.pathname); }
   // Die App meldet An- und Abmeldung, damit man auch nach dem Schließen angemeldet bleibt
   addEventListener("message", function (e) {
     if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
