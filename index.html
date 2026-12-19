@@ -40,7 +40,7 @@
 <script>
   // Die eigentliche App läuft weiter bei Google (Apps Script). Diese Seite bettet sie nur ein,
   // dadurch erscheint der Google-Hinweis nicht, und die App bekommt Logo und Namen für den Startbildschirm.
-  var STAND = "051"; // Stand dieser Startseite, wird in der App unten angezeigt
+  var STAND = "052"; // Stand dieser Startseite, wird in der App unten angezeigt
   var APP = "https://script.google.com/macros/s/AKfycbx4npfu01uqmj3ImDWraV9_jQLGsxdKZhHd-z78mKbC9dNbNvjsyCwV62-sgytUKsE1/exec";
   function lies(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function merk(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
@@ -62,7 +62,7 @@
   addEventListener("message", function (e) {
     if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
     var d = e.data || {};
-    if (d.ffapp === "rand") { try { e.source.postMessage({ ffapp: "rand", unten: rand().unten, v: STAND }, e.origin); } catch (x) {} return; }
+    if (d.ffapp === "rand") { try { e.source.postMessage({ ffapp: "rand", unten: kurz() ? 0 : rand().unten, v: STAND }, e.origin); } catch (x) {} return; }
     if (d.ffapp === "bereit") { appBereit = true; ausblenden(); return; }
     if (d.ffapp !== "anmeldung") return;
     merk("ffapp:m", d.m && d.t ? String(d.m) : null); merk("ffapp:t", d.m && d.t ? String(d.t) : null);
@@ -83,10 +83,12 @@
     var r = document.getElementById("rand"), cs = getComputedStyle(r);
     return { oben: parseFloat(cs.height) || 0, unten: parseFloat(cs.paddingBottom) || 0 };
   }
+  // iPhone vom Startbildschirm: Ist der sichtbare Bereich kürzer als der Bildschirm, liegt der Home-Balken
+  // ohnehin außerhalb. Dann braucht die App unten keinen zusätzlichen Rand.
+  function kurz() { return !!navigator.standalone && screen.height - window.innerHeight > 20 && window.innerWidth < screen.height; }
   function anpassen() {
-    var g = rand(), h = Math.max(window.innerHeight, document.documentElement.clientHeight);
-    if (navigator.standalone && screen.height > h && screen.height - h < 120 && window.innerWidth < screen.height) h = screen.height;
-    f.style.height = (h - g.oben) + "px"; f.style.bottom = "auto";
+    var g = rand();
+    f.style.height = Math.max(200, window.innerHeight - g.oben) + "px"; f.style.bottom = "auto";
   }
   anpassen();
   addEventListener("resize", anpassen);
