@@ -17,7 +17,7 @@
   html, body { margin: 0; height: 100%; background: #18223d; overflow: hidden; }
   /* Platz für Uhrzeit/Notch freihalten, wenn die App vom Startbildschirm ohne Browserleiste läuft */
   #app { position: fixed; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top, 0px); width: 100%;
-         height: auto; border: 0; display: block; background: #18223d; }
+         height: calc(100% - env(safe-area-inset-top, 0px)); border: 0; display: block; background: #18223d; }
   #rand { position: fixed; left: 0; top: 0; width: 0; visibility: hidden; pointer-events: none;
           height: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
   #lade { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -40,7 +40,7 @@
 <script>
   // Die eigentliche App läuft weiter bei Google (Apps Script). Diese Seite bettet sie nur ein,
   // dadurch erscheint der Google-Hinweis nicht, und die App bekommt Logo und Namen für den Startbildschirm.
-  var STAND = "052"; // Stand dieser Startseite, wird in der App unten angezeigt
+  var STAND = "053"; // Stand dieser Startseite, wird in der App unten angezeigt
   var APP = "https://script.google.com/macros/s/AKfycbx4npfu01uqmj3ImDWraV9_jQLGsxdKZhHd-z78mKbC9dNbNvjsyCwV62-sgytUKsE1/exec";
   function lies(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function merk(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
@@ -77,22 +77,17 @@
   }
   setTimeout(function () { introDurch = true; ausblenden(); }, 2700);
   var f = document.getElementById("app");
-  // Vom Startbildschirm (iPhone) ist „100 %“ manchmal kürzer als der Bildschirm: dann unten ein leerer Streifen.
-  // Die App deshalb bis ganz nach unten ziehen und ihr sagen, wie viel Platz der Home-Balken braucht.
+  // Sicherheitsränder des iPhones (Uhrzeit oben, Home-Balken unten) messen
   function rand() {
     var r = document.getElementById("rand"), cs = getComputedStyle(r);
     return { oben: parseFloat(cs.height) || 0, unten: parseFloat(cs.paddingBottom) || 0 };
   }
-  // iPhone vom Startbildschirm: Ist der sichtbare Bereich kürzer als der Bildschirm, liegt der Home-Balken
-  // ohnehin außerhalb. Dann braucht die App unten keinen zusätzlichen Rand.
-  function kurz() { return !!navigator.standalone && screen.height - window.innerHeight > 20 && window.innerWidth < screen.height; }
-  function anpassen() {
-    var g = rand();
-    f.style.height = Math.max(200, window.innerHeight - g.oben) + "px"; f.style.bottom = "auto";
+  // iPhone vom Startbildschirm: Endet der sichtbare Bereich deutlich über dem Bildschirmrand, liegt der
+  // Home-Balken ohnehin außerhalb. Dann braucht die App unten keinen zusätzlichen Rand.
+  function kurz() {
+    var h = document.documentElement.clientHeight;
+    return !!navigator.standalone && window.innerWidth < screen.height && screen.height - h > 20;
   }
-  anpassen();
-  addEventListener("resize", anpassen);
-  addEventListener("orientationchange", function () { setTimeout(anpassen, 300); });
   f.addEventListener("load", function () { setTimeout(function () { appBereit = true; ausblenden(); }, 8000); });
   setTimeout(function () { appBereit = true; introDurch = true; ausblenden(); }, 20000);
   if (!essen) f.src = APP + "?" + p.toString();
