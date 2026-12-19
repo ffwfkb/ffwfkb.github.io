@@ -40,6 +40,7 @@
 <script>
   // Die eigentliche App läuft weiter bei Google (Apps Script). Diese Seite bettet sie nur ein,
   // dadurch erscheint der Google-Hinweis nicht, und die App bekommt Logo und Namen für den Startbildschirm.
+  var STAND = "051"; // Stand dieser Startseite, wird in der App unten angezeigt
   var APP = "https://script.google.com/macros/s/AKfycbx4npfu01uqmj3ImDWraV9_jQLGsxdKZhHd-z78mKbC9dNbNvjsyCwV62-sgytUKsE1/exec";
   function lies(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function merk(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
@@ -61,7 +62,7 @@
   addEventListener("message", function (e) {
     if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
     var d = e.data || {};
-    if (d.ffapp === "rand") { try { e.source.postMessage({ ffapp: "rand", unten: rand().unten }, e.origin); } catch (x) {} return; }
+    if (d.ffapp === "rand") { try { e.source.postMessage({ ffapp: "rand", unten: rand().unten, v: STAND }, e.origin); } catch (x) {} return; }
     if (d.ffapp === "bereit") { appBereit = true; ausblenden(); return; }
     if (d.ffapp !== "anmeldung") return;
     merk("ffapp:m", d.m && d.t ? String(d.m) : null); merk("ffapp:t", d.m && d.t ? String(d.t) : null);
@@ -94,7 +95,7 @@
   setTimeout(function () { appBereit = true; introDurch = true; ausblenden(); }, 20000);
   if (!essen) f.src = APP + "?" + p.toString();
 </script>
-<script src="intro.js" defer onerror="ladeZeigen()"></script>
+<script src="intro.js?v=051" defer onerror="ladeZeigen()"></script>
 <script>
   function ladeZeigen() { var l = document.getElementById("lade"); if (l && l.className !== "weg") l.className = "zeigen"; }
   setTimeout(function () { var i = document.getElementById("intro"); if (!i || !i.innerHTML) ladeZeigen(); }, 2500);
