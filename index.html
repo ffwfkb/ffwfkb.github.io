@@ -17,7 +17,9 @@
   html, body { margin: 0; height: 100%; background: #18223d; overflow: hidden; }
   /* Platz für Uhrzeit/Notch freihalten, wenn die App vom Startbildschirm ohne Browserleiste läuft */
   #app { position: fixed; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top, 0px); width: 100%;
-         height: calc(100% - env(safe-area-inset-top, 0px)); border: 0; display: block; background: #18223d; }
+         height: auto; border: 0; display: block; background: #18223d; }
+  #rand { position: fixed; left: 0; top: 0; width: 0; visibility: hidden; pointer-events: none;
+          height: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
   #lade { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
           gap: 22px; background: #18223d; color: #b9c2d8; font: 15px -apple-system, "Segoe UI", Roboto, sans-serif; transition: opacity .5s; z-index: 2; }
   #lade img { width: 62%; max-width: 300px; animation: puls 1.6s ease-in-out infinite; }
@@ -32,6 +34,7 @@
 <body>
 <div id="lade"><img src="logo.png" alt="Feuerwehr Stadt Frankenberg (Eder)"><div>Portal wird geladen …</div></div>
 <div id="intro"></div>
+<div id="rand"></div>
 <iframe id="app" title="Portal FF FKB" allow="clipboard-write; fullscreen"></iframe>
 <noscript>Bitte JavaScript aktivieren.</noscript>
 <script>
@@ -58,6 +61,7 @@
   addEventListener("message", function (e) {
     if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
     var d = e.data || {};
+    if (d.ffapp === "rand") { try { e.source.postMessage({ ffapp: "rand", unten: rand().unten }, e.origin); } catch (x) {} return; }
     if (d.ffapp === "bereit") { appBereit = true; ausblenden(); return; }
     if (d.ffapp !== "anmeldung") return;
     merk("ffapp:m", d.m && d.t ? String(d.m) : null); merk("ffapp:t", d.m && d.t ? String(d.t) : null);
@@ -72,6 +76,20 @@
   }
   setTimeout(function () { introDurch = true; ausblenden(); }, 2700);
   var f = document.getElementById("app");
+  // Vom Startbildschirm (iPhone) ist „100 %“ manchmal kürzer als der Bildschirm: dann unten ein leerer Streifen.
+  // Die App deshalb bis ganz nach unten ziehen und ihr sagen, wie viel Platz der Home-Balken braucht.
+  function rand() {
+    var r = document.getElementById("rand"), cs = getComputedStyle(r);
+    return { oben: parseFloat(cs.height) || 0, unten: parseFloat(cs.paddingBottom) || 0 };
+  }
+  function anpassen() {
+    var g = rand(), h = Math.max(window.innerHeight, document.documentElement.clientHeight);
+    if (navigator.standalone && screen.height > h && screen.height - h < 120 && window.innerWidth < screen.height) h = screen.height;
+    f.style.height = (h - g.oben) + "px"; f.style.bottom = "auto";
+  }
+  anpassen();
+  addEventListener("resize", anpassen);
+  addEventListener("orientationchange", function () { setTimeout(anpassen, 300); });
   f.addEventListener("load", function () { setTimeout(function () { appBereit = true; ausblenden(); }, 8000); });
   setTimeout(function () { appBereit = true; introDurch = true; ausblenden(); }, 20000);
   if (!essen) f.src = APP + "?" + p.toString();
